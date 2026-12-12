@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FlowOS Agentic Swarm — Proof of Concept</title>
+<style>
+  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #f6f7f9; color: #1c1e21; }
+  header { background: #1c1e21; color: #fff; padding: 28px 40px; }
+  header h1 { margin: 0 0 6px; font-size: 24px; }
+  header p { margin: 0; color: #b8bcc4; font-size: 14px; }
+  main { max-width: 980px; margin: 24px auto; padding: 0 20px 60px; }
+  h2 { font-size: 19px; margin: 36px 0 12px; }
+  .panel { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; padding: 16px 18px;
+            overflow-x: auto; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; }
+  .note { background: #eef4ff; border: 1px solid #c9dcff; border-radius: 8px; padding: 12px 16px; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FlowOS Agentic Swarm — Proof of Concept</h1>
+  <p>An agentic swarm realizing the FlowOS framework: board, Discovery Gate, WIP limits, cadence, human-in-the-loop.</p>
+</header>
+<main>
+  <div class="note"><b>How to run it yourself:</b> open a terminal in this folder and type
+  <code>python3 demo.py</code> (swarm cycle) or <code>python3 demo_library.py</code> (grounded Q&amp;A over the FlowOS book). No installation, no account, no connection needed.</div>
+
+  <h2>1 · Simulated four-week FlowOS cycle (demo.py)</h2>
+  <pre class="panel">EMPATHY: [&#x27;We tried a transformation before and it did not work&#x27;, &#x27;The thing nobody is saying: customer trust is eroding&#x27;]
+
+BOARD after Define:
+01 Management Objective (1/3)
+  - #1 Become the most trusted partner for mid-market customers in our region
+02 Team Objective (0)
+03 Key Results &amp; Discovery (0/3)
+04 Doing (0/4)
+05 Review (0)
+06 Done (0)
+Learning (0)
+
+BOARD after cycle 1:
+01 Management Objective (1/3)
+  - #1 Become the most trusted partner for mid-market customers in our region
+02 Team Objective (0)
+03 Key Results &amp; Discovery (0/3)
+04 Doing (0/4)
+05 Review (0)
+06 Done (3)
+  - #2 Platform Team contribution to: Become the most trusted partner for mid-market customers in our region
+  - #3 User interview: Platform Team contribution to: Become the most trusted partner for mid-market customers in our region [validated reviewed]
+  - #4 Prototype: Platform Team contribution to: Become the most trusted partner for mid-market customers in our region [validated reviewed]
+Learning (0)
+
+RETRO ACTION: Remove one recurring blocker: pre-book stakeholder time for the Value Review
+
+LOG:
+ - Empathy Session: stated=&#x27;We need to be more agile&#x27; real=[&#x27;We tried a transformation before and it did not work&#x27;, &#x27;The thing nobody is saying: customer trust is eroding&#x27;]
+ - Objective stress-test: verdict=pass
+ - Management Objective set (human-approved): #1 Become the most trusted partner for mid-market customers in our region
+ - Objective Alignment: Platform Team -&gt; #2 Platform Team contribution to: Become the most trusted partner for mid-market customers in our region
+ - --- Cycle 1 begins (four-week pulse) ---
+ - Weekly Sync cycle 1: [&#x27;#3 User interview: Platform Team contribution to: Become the most trusted partner for mid-market customers in our region in 03 Key Results &amp; Discovery&#x27;, &#x27;#4 Prototype: Platform Team contribution to: Become the most trusted partner for mid-market customers in our region in 03 Key Results &amp; Discovery&#x27;]
+ - Discovery Gate passed (human confirmed): #3 -&gt; Doing
+ - Delivered to Review: #3
+ - Value Review held as conversation: #3 -&gt; Done
+ - Weekly Sync cycle 1: [&#x27;#4 Prototype: Platform Team contribution to: Become the most trusted partner for mid-market customers in our region in 03 Key Results &amp; Discovery&#x27;]
+ - Discovery Gate passed (human confirmed): #4 -&gt; Doing
+ - Delivered to Review: #4
+ - Value Review held as conversation: #4 -&gt; Done
+ - Team Objective complete: #2 Platform Team contribution to: Become the most trusted partner for mid-market customers in our region -&gt; Done
+ - Weekly Sync cycle 1: board quiet
+ - Retrospective single action: Remove one recurring blocker: pre-book stakeholder time for the Value Review (owner: OrchestratorAgent)
+ - Guardian audit: wip=[] breaks=[] gate_skips=[]
+ - --- Cycle 1 ends ---
+</pre>
+
+  <h2>2 · Grounded Q&amp;A over the FlowOS book (demo_library.py)</h2>
+  <pre class="panel">Library indexed: 813 chunks from FlowOS-Book.pdf
+
+Q: What is the Discovery Gate and why does nothing enter delivery without validation?
+A: [FlowOSSwarm] Grounded in (FlowOS-Book.pdf#213) | (FlowOS-Book.pdf#643) | (FlowOS-Book.pdf#350): # The Discovery Gate One of the most important things to understand about the Discovery Gate is what it does not require. ## What Discovery Actually Is
+
+Q: Why does FlowOS use a Weekly Sync instead of a daily standup?
+A: [FlowOSSwarm] Grounded in (FlowOS-Book.pdf#430) | (FlowOS-Book.pdf#618) | (FlowOS-Book.pdf#657): **FlowOS replaces the daily standup with a single Weekly Sync. One hour, once a week. Not because frequency is the enemy — but because forced frequency without purpose is.** ***Why does this work matter — and how does it connect to where we are going?***
+**FlowOS closes that gap through a two-level objective structure — and a set of daily and weekly routines that keep the connection between strategy and execution visible, alive, and owned by the people doing the work.** Between the ceremonies — the
+
+Q: What must a Retrospective always produce?
+A: [FlowOSSwarm] Grounded in (FlowOS-Book.pdf#288) | (FlowOS-Book.pdf#467) | (FlowOS-Book.pdf#805): ## What a Management Objective Actually Is ## The Retrospective — Honesty Deserves a Firewall That is what FlowOS is. That is what it has always been.
+
+Q: What is the rule for AI in FlowOS?
+A: [FlowOSSwarm] Grounded in (FlowOS-Book.pdf#767) | (FlowOS-Book.pdf#177) | (FlowOS-Book.pdf#195): For now, in the context of FlowOS, the principle is simple. The most important distinction in FlowOS Phase 1 is between what an organisation says it needs and what it actually needs. “What is the thing nobody is saying in your organisation right now?”
+
+</pre>
+</main>
+</body>
+</html>
