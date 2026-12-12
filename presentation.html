@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlowOS Agentic Swarm — Dashboard</title>
+<title>FlowOS Agentic Swarm — Interactive Dashboard</title>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --border:#2d333f;
@@ -17,6 +17,11 @@
          padding:16px 24px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:wrap}
   header h1{margin:0;font-size:18px}
   header p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+  .hd-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .counters{display:flex;gap:8px}
+  .counter{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:11px;color:var(--muted)}
+  .counter b{display:block;font-size:16px;color:var(--text)}
+  .counter.blocks b{color:var(--red)}
   .toggle{display:flex;align-items:center;gap:10px;background:var(--panel2);
           border:1px solid var(--border);border-radius:999px;padding:6px 14px;cursor:pointer;user-select:none}
   .toggle input{display:none}
@@ -31,18 +36,32 @@
   main{display:grid;grid-template-columns:1fr 300px;gap:16px;padding:16px 24px;align-items:start}
   @media(max-width:1000px){main{grid-template-columns:1fr}}
   section h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:4px 0 12px}
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);
+            border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+  button{font:inherit;font-size:12.5px;font-weight:700;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--border)}
+  .primary{background:var(--accent);border-color:var(--accent);color:#04122b}
+  .primary:disabled{opacity:.4;cursor:default}
+  .gate-btn{background:#12261a;border-color:var(--green);color:var(--green)}
+  .gate-btn:disabled{opacity:.4;cursor:default}
+  .bypass{background:#2b0f0f;border-color:var(--red);color:var(--red)}
+  .reset{background:var(--panel2);color:var(--muted)}
+  #step-label{font-size:12.5px;color:var(--muted)}
+  #warn{display:none;margin-top:10px;background:#2b0f0f;border:1px solid var(--red);color:#ffb3ae;
+        border-radius:8px;padding:10px 14px;font-size:12.5px;font-weight:600}
   .board{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
-  .col{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px;min-width:150px}
+  .col{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px;min-width:150px;transition:border-color .2s}
+  .col.flash{border-color:var(--amber)}
   .col h3{margin:0 0 2px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
   .wip{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--panel2);
        border:1px solid var(--border);color:var(--muted);white-space:nowrap}
   .wip.hot{color:var(--amber);border-color:var(--amber)}
   .col .sub{font-size:10.5px;color:var(--muted);margin:0 0 10px}
-  .card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+  .card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;transition:opacity .2s,border-color .2s}
+  .card.pending{opacity:.45;border-style:dashed}
   .card .id{font-size:10px;color:var(--muted)}
   .card .t{font-size:12px;line-height:1.35;margin:2px 0 6px}
   .card .bar{height:5px;border-radius:999px;background:var(--border);overflow:hidden}
-  .card .bar i{display:block;height:100%;background:var(--accent)}
+  .card .bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
   .card.done .bar i{background:var(--green)}
   .card .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
   .tag{font-size:9.5px;font-weight:700;border-radius:4px;padding:1px 6px;background:#12261a;color:var(--green);border:1px solid #1f4a2c}
@@ -54,17 +73,16 @@
   .agent .r{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
   aside{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;position:sticky;top:12px}
   aside h2{margin-top:0}
-  .tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--border)}
+  .tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--border);min-height:40px}
   .tl li{position:relative;padding:0 0 10px 10px;font-size:11px;color:var(--muted);line-height:1.4}
   .tl li::before{content:"";position:absolute;left:-17px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
   .tl li.key::before{background:var(--green)}
   .tl li.warn::before{background:var(--amber)}
+  .tl li.block::before{background:var(--red)}
   .tl .tm{display:block;font-size:9.5px;color:#5c6672;text-transform:uppercase;letter-spacing:.06em}
-  .before-view,.after-view{display:none}
-  #view-toggle:not(:checked) ~ main .before-view{display:block}
-  #view-toggle:checked ~ main .after-view{display:block}
-  #view-toggle:not(:checked) ~ main .board.before-view{display:grid}
-  #view-toggle:checked ~ main .board.after-view{display:grid}
+  .before-view{display:none}
+  #view-toggle:not(:checked) ~ main .before-view{display:grid}
+  #view-toggle:not(:checked) ~ main .after-view{display:none}
   .note{margin-top:14px;background:#11182a;border:1px solid #23407a;border-radius:8px;padding:10px 14px;font-size:12px;color:#a8c4f0}
   code{background:var(--panel2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:11.5px}
 </style>
@@ -73,21 +91,36 @@
 <input type="checkbox" id="view-toggle" checked>
 <header>
   <div>
-    <h1>FlowOS Agentic Swarm — Proof of Concept</h1>
-    <p>Kanban view of the simulated four-week cycle · agents, gates, WIP limits, human-in-the-loop</p>
+    <h1>FlowOS Agentic Swarm — Interactive Dashboard</h1>
+    <p>Step through the four-week cycle · gates need a human click · the guardian blocks bypasses</p>
   </div>
-  <label class="toggle" for="view-toggle">
-    <span class="opt before">After Define</span>
-    <span class="knob"></span>
-    <span class="opt after">After Cycle 1</span>
-  </label>
+  <div class="hd-right">
+    <div class="counters">
+      <div class="counter">Steps<b id="c-steps">0/10</b></div>
+      <div class="counter">Human clicks<b id="c-human">0</b></div>
+      <div class="counter blocks">Guardian blocks<b id="c-blocks">0</b></div>
+    </div>
+    <label class="toggle" for="view-toggle">
+      <span class="opt before">After Define</span>
+      <span class="knob"></span>
+      <span class="opt after">Run cycle</span>
+    </label>
+  </div>
 </header>
 <main>
   <div>
     <section>
       <h2>The FlowOS Board</h2>
+      <div class="controls">
+        <button class="primary" id="btn-step">Start: Empathy Session</button>
+        <button class="gate-btn" id="btn-gate" disabled>Human confirm gate</button>
+        <button class="bypass" id="btn-bypass">Try to bypass the gate</button>
+        <button class="reset" id="btn-reset">Reset</button>
+        <span id="step-label">Step 0 of 10 — press Start</span>
+      </div>
+      <div id="warn"></div>
 
-      <div class="board before-view">
+      <div class="board before-view" id="board-static">
         <div class="col"><h3>01 Mgmt Objective <span class="wip">1/3</span></h3><p class="sub">the why</p>
           <div class="card"><span class="id">#1</span><div class="t">Become the most trusted partner for mid-market customers in our region</div>
           <div class="bar"><i style="width:20%"></i></div></div></div>
@@ -99,24 +132,22 @@
         <div class="col"><h3>Learning</h3><p class="sub">earned knowledge</p></div>
       </div>
 
-      <div class="board after-view">
-        <div class="col"><h3>01 Mgmt Objective <span class="wip">1/3</span></h3><p class="sub">the why</p>
-          <div class="card"><span class="id">#1</span><div class="t">Become the most trusted partner for mid-market customers in our region</div>
-          <div class="bar"><i style="width:20%"></i></div><div class="lane">Lane: Platform Team</div></div></div>
-        <div class="col"><h3>02 Team Objective <span class="wip">0</span></h3><p class="sub">the what</p></div>
-        <div class="col"><h3>03 Discovery <span class="wip">0/3</span></h3><p class="sub">the gate</p></div>
-        <div class="col"><h3>04 Doing <span class="wip">0/4</span></h3><p class="sub">the how</p></div>
-        <div class="col"><h3>05 Review</h3><p class="sub">conversation</p></div>
-        <div class="col"><h3>06 Done <span class="wip">3</span></h3><p class="sub">validated</p>
-          <div class="card done"><span class="id">#2 · Platform Team</span><div class="t">Team contribution to: trusted partner for mid-market customers</div>
-          <div class="bar"><i style="width:100%"></i></div></div>
-          <div class="card done"><span class="id">#3 · DiscoveryAgent</span><div class="t">User interview: Platform Team contribution</div>
-          <div class="bar"><i style="width:100%"></i></div>
-          <div class="tags"><span class="tag">validated</span><span class="tag rev">reviewed</span></div></div>
-          <div class="card done"><span class="id">#4 · DiscoveryAgent</span><div class="t">Prototype: Platform Team contribution</div>
-          <div class="bar"><i style="width:100%"></i></div>
-          <div class="tags"><span class="tag">validated</span><span class="tag rev">reviewed</span></div></div></div>
-        <div class="col"><h3>Learning</h3><p class="sub">earned knowledge</p></div>
+      <div class="board after-view" id="board-live">
+        <div class="col" id="col-mo"><h3>01 Mgmt Objective <span class="wip" id="wip-mo">1/3</span></h3><p class="sub">the why</p>
+          <div class="card" id="card-mo"><span class="id">#1</span><div class="t">Become the most trusted partner for mid-market customers in our region</div>
+          <div class="bar"><i id="bar-mo" style="width:20%"></i></div><div class="lane">Lane: Platform Team</div></div></div>
+        <div class="col" id="col-to"><h3>02 Team Objective <span class="wip" id="wip-to">0</span></h3><p class="sub">the what</p>
+          <div class="card pending" id="card-to"><span class="id">#2 · Platform Team</span><div class="t">Team contribution to: trusted partner for mid-market customers</div>
+          <div class="bar"><i style="width:40%"></i></div></div></div>
+        <div class="col" id="col-disc"><h3>03 Discovery <span class="wip" id="wip-disc">0/3</span></h3><p class="sub">the gate</p>
+          <div class="card pending" id="card-t1"><span class="id">#3 · DiscoveryAgent</span><div class="t">User interview: Platform Team contribution</div>
+          <div class="bar"><i style="width:40%"></i></div></div>
+          <div class="card pending" id="card-t2"><span class="id">#4 · DiscoveryAgent</span><div class="t">Prototype: Platform Team contribution</div>
+          <div class="bar"><i style="width:40%"></i></div></div></div>
+        <div class="col" id="col-doing"><h3>04 Doing <span class="wip" id="wip-doing">0/4</span></h3><p class="sub">the how</p></div>
+        <div class="col" id="col-review"><h3>05 Review</h3><p class="sub">conversation</p></div>
+        <div class="col" id="col-done"><h3>06 Done <span class="wip" id="wip-done">0</span></h3><p class="sub">validated</p></div>
+        <div class="col" id="col-learn"><h3>Learning</h3><p class="sub">earned knowledge</p></div>
       </div>
     </section>
 
@@ -130,7 +161,7 @@
         <div class="agent"><div class="n">DeliveryAgent</div><div class="r">Phase 4 Realise — executes only validated work, within WIP 4</div></div>
         <div class="agent"><div class="n">ReviewAgent</div><div class="r">Value Review — conversational agenda, human attends, then Done</div></div>
         <div class="agent"><div class="n">RetroAgent</div><div class="r">Retrospective — produces exactly one owned action per cycle</div></div>
-        <div class="agent"><div class="n">ScaleGuardianAgent</div><div class="r">Phase 5 Scale — WIP warnings, chain breaks, gate skips across the swarm</div></div>
+        <div class="agent"><div class="n">ScaleGuardianAgent</div><div class="r">Phase 5 Scale — WIP warnings, chain breaks, gate skips across the swarm; blocks bypasses</div></div>
         <div class="agent"><div class="n">LearningArchivist</div><div class="r">Maintains the Learning Column so the swarm stops rediscovering</div></div>
       </div>
       <div class="note">Run it yourself: <code>./run_demo.sh</code> or <code>python3 demo.py</code> — pure Python stdlib, no install, no connection. Grounded Q&amp;A over the book: <code>python3 demo_library.py</code></div>
@@ -139,18 +170,143 @@
 
   <aside>
     <h2>Cycle log — timeline</h2>
-    <ul class="tl">
-      <li class="key"><span class="tm">Phase 1</span>Empathy Session: stated "we need to be more agile" → real: failed past transformation; unspoken: customer trust eroding</li>
-      <li><span class="tm">Phase 2</span>Objective stress-test: verdict pass · human-approved MO #1</li>
-      <li><span class="tm">Alignment</span>Platform Team extracted Team Objective #2</li>
-      <li class="key"><span class="tm">Cycle 1 · Wk 1</span>Weekly Sync: #3, #4 in Discovery (gate)</li>
-      <li class="key"><span class="tm">Gate</span>#3 passed (human confirmed) → Doing → Review → Done</li>
-      <li class="key"><span class="tm">Gate</span>#4 passed (human confirmed) → Doing → Review → Done</li>
-      <li class="key"><span class="tm">Review</span>Value Reviews held as conversations; Team Objective #2 → Done</li>
-      <li class="warn"><span class="tm">Retro</span>One action: pre-book stakeholder time for the Value Review (owner: Orchestrator)</li>
-      <li><span class="tm">Audit</span>Guardian: WIP warnings [] · chain breaks [] · gate skips []</li>
-    </ul>
+    <ul class="tl" id="timeline"></ul>
   </aside>
 </main>
+
+<script>
+(function(){
+  var STEPS = [
+    {label:"Empathy Session", gate:false, log:["key","Phase 1","Empathy Session: stated 'we need to be more agile' → real: failed past transformation; unspoken: customer trust eroding"]},
+    {label:"Define Management Objective (human approves)", gate:true, log:["key","Phase 2","Objective stress-test: pass · human-approved MO #1 'trusted partner for mid-market customers'"]},
+    {label:"Objective Alignment — team extracts its objective", gate:false, move:["card-to","col-to"], log:["","Alignment","Platform Team extracted Team Objective #2 (autonomous, traceable to #1)"], wip:["wip-to","1"]},
+    {label:"Discovery Gate: user interview #3", gate:true, log:["key","Gate","#3 passed the Discovery Gate (human confirmed) → Doing"]},
+    {label:"Deliver #3 → Review", gate:false, move:["card-t1","col-review"], prog:["card-t1",80], log:["","Doing","#3 delivered to Review (WIP 1/4)"]},
+    {label:"Value Review #3 (human attends) — Done", gate:true, move:["card-t1","col-done"], prog:["card-t1",100], done:"card-t1", log:["key","Review","Value Review held as conversation; #3 → Done [validated reviewed]"], wip:["wip-done","1"]},
+    {label:"Discovery Gate: prototype #4", gate:true, log:["key","Gate","#4 passed the Discovery Gate (human confirmed) → Doing"]},
+    {label:"Deliver #4 → Review", gate:false, move:["card-t2","col-review"], prog:["card-t2",80], log:["","Doing","#4 delivered to Review (WIP 1/4)"]},
+    {label:"Value Review #4 — Done, Team Objective complete", gate:true, move:["card-t2","col-done"], prog:["card-t2",100], done:"card-t2", move2:["card-to","col-done"], log:["key","Review","#4 → Done; all children done → Team Objective #2 → Done"], wip:["wip-done","3"]},
+    {label:"Retrospective + Guardian audit", gate:false, log:["warn","Retro","One action: pre-book stakeholder time for the Value Review (owner: Orchestrator)","","Audit","Guardian: WIP warnings [] · chain breaks [] · gate skips []"]}
+  ];
+  var step = 0, humanClicks = 0, blocks = 0, gatePending = false;
+  var btnStep = document.getElementById("btn-step"),
+      btnGate = document.getElementById("btn-gate"),
+      btnBypass = document.getElementById("btn-bypass"),
+      btnReset = document.getElementById("btn-reset"),
+      stepLabel = document.getElementById("step-label"),
+      warn = document.getElementById("warn"),
+      tl = document.getElementById("timeline");
+  var initial = {};
+  ["card-mo","card-to","card-t1","card-t2"].forEach(function(id){
+    var el = document.getElementById(id);
+    initial[id] = {parent: el.parentNode.id, cls: el.className, prog: el.querySelector(".bar i").style.width, done: el.classList.contains("done")};
+  });
+  var wipInit = {};
+  ["wip-mo","wip-to","wip-disc","wip-doing","wip-done"].forEach(function(id){
+    wipInit[id] = document.getElementById(id).textContent;
+  });
+
+  function addLog(cls, tm, text){
+    var li = document.createElement("li");
+    if(cls) li.className = cls;
+    li.innerHTML = '<span class="tm">'+tm+'</span>'+text;
+    tl.appendChild(li);
+  }
+  function counters(){
+    document.getElementById("c-steps").textContent = step + "/" + STEPS.length;
+    document.getElementById("c-human").textContent = humanClicks;
+    document.getElementById("c-blocks").textContent = blocks;
+  }
+  function setWip(id, val){
+    var el = document.getElementById(id);
+    el.textContent = val;
+    el.classList.toggle("hot", /\d+\/\d+/.test(val) && val.split("/")[0] === val.split("/")[1]);
+  }
+  function flash(colId){
+    var c = document.getElementById(colId);
+    c.classList.add("flash");
+    setTimeout(function(){ c.classList.remove("flash"); }, 600);
+  }
+  function applyStep(s){
+    if(s.move){
+      var el = document.getElementById(s.move[0]);
+      el.classList.remove("pending");
+      document.getElementById(s.move[1]).appendChild(el);
+      flash(s.move[1]);
+    }
+    if(s.move2){
+      var el2 = document.getElementById(s.move2[0]);
+      document.getElementById(s.move2[1]).appendChild(el2);
+    }
+    if(s.prog){
+      document.querySelector("#"+s.prog[0]+" .bar i").style.width = s.prog[1] + "%";
+    }
+    if(s.done){
+      var d = document.getElementById(s.done);
+      d.classList.add("done");
+      if(!d.querySelector(".tags")){
+        var tags = document.createElement("div");
+        tags.className = "tags";
+        tags.innerHTML = '<span class="tag">validated</span><span class="tag rev">reviewed</span>';
+        d.appendChild(tags);
+      }
+    }
+    if(s.wip) setWip(s.wip[0], s.wip[1]);
+    if(s.log){
+      if(s.log.length === 3) addLog(s.log[0], s.log[1], s.log[2]);
+      else { addLog(s.log[0], s.log[1], s.log[2]); addLog(s.log[3], s.log[4], s.log[5]); }
+    }
+    if(s.gate){ gatePending = true; btnGate.disabled = false; }
+  }
+  function finishLabel(){
+    if(step >= STEPS.length){
+      stepLabel.textContent = "Cycle complete — all " + STEPS.length + " steps done";
+      btnStep.disabled = true; btnGate.disabled = true; gatePending = false;
+    } else {
+      var s = STEPS[step];
+      stepLabel.textContent = "Step " + (step+1) + " of " + STEPS.length + " — " + s.label;
+      btnStep.textContent = (s.gate ? "Advance: " : "Run: ") + s.label;
+    }
+  }
+  btnStep.addEventListener("click", function(){
+    if(step >= STEPS.length) return;
+    if(STEPS[step].gate){
+      warn.style.display = "block";
+      warn.textContent = "Gate held: this step requires a human confirm — press 'Human confirm gate'.";
+      return;
+    }
+    applyStep(STEPS[step]); step++; counters(); finishLabel();
+  });
+  btnGate.addEventListener("click", function(){
+    if(!gatePending || step >= STEPS.length) return;
+    humanClicks++;
+    gatePending = false; btnGate.disabled = true;
+    warn.style.display = "none";
+    applyStep(STEPS[step]); step++; counters(); finishLabel();
+  });
+  btnBypass.addEventListener("click", function(){
+    blocks++;
+    counters();
+    warn.style.display = "block";
+    warn.textContent = "BLOCKED by ScaleGuardianAgent — Discovery Gate: no task enters Doing without validation. Gate skips would be flagged in the audit. (Block #" + blocks + ")";
+    addLog("block", "Guardian", "Bypass attempt blocked — gate skip prevented (block #" + blocks + ")");
+  });
+  btnReset.addEventListener("click", function(){
+    step = 0; humanClicks = 0; blocks = 0; gatePending = false;
+    Object.keys(initial).forEach(function(id){
+      var el = document.getElementById(id);
+      document.getElementById(initial[id].parent).appendChild(el);
+      el.className = initial[id].cls;
+      el.querySelector(".bar i").style.width = initial[id].prog;
+      var tags = el.querySelector(".tags"); if(tags) tags.remove();
+    });
+    Object.keys(wipInit).forEach(function(id){ setWip(id, wipInit[id]); });
+    tl.innerHTML = ""; warn.style.display = "none";
+    btnStep.disabled = false; btnGate.disabled = true;
+    counters(); finishLabel();
+  });
+  finishLabel(); counters();
+})();
+</script>
 </body>
 </html>
